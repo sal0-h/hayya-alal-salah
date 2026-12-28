@@ -1,37 +1,49 @@
-# حي على الصلاة
+# Hayya ‘ala-s-Salah · حي على الصلاة
 
-Hayya ‘ala-s-Salah is a free, open-source, offline Android prayer application.
+A free, offline Android app for prayer times, prayer tracking, Fajr wake-up alarms, and Prayer Focus.
 
-**Internal development preview; not a public v1 release.** Implemented features include
-15 local calculation profiles across two reused engines, confirmed polar estimation,
-explicit prayer records/history/pause/streaks, alerts and imported audio, a separate
-Fajr wake-up challenge, optional Prayer Focus, offline locations, Qibla, Hijri dates
-and two widgets. English, Russian, Azerbaijani Latin and Arabic are bundled.
+Built with Kotlin and Jetpack Compose for Android 8.0+ with no Internet permission, accounts, ads, or analytics.
 
-The [validation ledger](docs/PROGRESS.md) distinguishes source implementation,
-automated execution and physical testing. Emulators do not establish Samsung/OEM,
-overnight, compass, audible playback, TalkBack or mid-range performance acceptance.
+## Features
 
-Build with the [pinned toolchain](docs/TOOLCHAIN.md):
+- **Prayer times** — 15 calculation methods powered by Adhan and PrayTimes, Shafi'i and Hanafi Asr, custom minute offsets, Umm al-Qura Hijri dates with manual adjustment, and high-latitude / polar support.
+- **Offline location & Qibla** — Search a bundled world city database, enter coordinates manually, or refresh with foreground GPS (no background tracking). Includes a live Qibla compass and numeric bearing.
+- **Prayer tracking** — Record prayers explicitly as on time, made up, missed, or excused, with daily history, streaks, monthly summaries, and Pause mode for excused days. Unlogged prayers are never assumed missed.
+- **Alerts & Fajr alarm** — Per-prayer notifications or Adhan audio (bundled recordings or your own local audio files), optional pre/post reminders, and a Fajr wake-up alarm with an arithmetic challenge and hold-to-stop escape.
+- **Prayer Focus** — Optional app blocking during active prayer windows until you log the prayer or hold the emergency bypass. Uses Android Accessibility package/window metadata only — it never reads screen contents, keystrokes, or notifications.
+- **Languages & accessibility** — English, Arabic (RTL), Russian, and Azerbaijani, with light/dark/system themes, color palettes, reduced-motion support, and 200% system text scaling.
+
+## Privacy
+
+Hayya ‘ala-s-Salah declares no runtime `INTERNET` permission and connects to no servers. Your location, prayer records, pause dates, settings, and imported audio stay in local app storage on your device and are excluded from cloud backup.
+
+Export and sync are not built yet, so uninstalling the app or clearing storage removes local data. See [PRIVACY.md](PRIVACY.md) for details.
+
+## Building from source
+
+Requires JDK 21 and Android SDK 37 (see [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) for pinned versions).
 
 ```sh
-./gradlew :core:test :praytimes:test :app:lintDebug :app:assembleDebug :app:assembleQa
+./gradlew :app:assembleDebug
+```
+
+Debug builds use the `org.hayya.salah.dev` package ID so they install side-by-side cleanly.
+
+To run unit tests, Android lint, and the offline manifest check:
+
+```sh
+./gradlew :core:test :praytimes:test :app:lintDebug
 python3 scripts/check_manifest.py
 ```
 
-Debug uses `org.hayya.salah.dev`; stable signed internal QA uses `org.hayya.salah.qa`.
-Download commit-labeled Actions artifacts using [QA instructions](docs/QA.md).
-Performance fixtures use a third isolated ID and synthetic data. Production builds
-remain unsigned during ordinary CI. No production credentials are needed to build.
+## Documentation
 
-No accounts, ads, telemetry, billing, runtime Internet permission or backend. Manual
-location works without location access. Data stays local; uninstall/device loss has
-no app-provided recovery in v1. [Privacy policy](PRIVACY.md).
+- [Privacy policy](PRIVACY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-- [Approved full plan](docs/IMPLEMENTATION_PLAN.md) and [current handoff](HANDOFF.md)
-- [Architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md)
-- [Calculation research](docs/RESEARCH.md), [polar policy](docs/POLAR.md)
-- [Third-party rights](THIRD_PARTY_NOTICES.md), [release preparation](docs/RELEASE.md)
+## License
 
-Original code is GPL-3.0-or-later. Bundled libraries, geographic databases, recordings
-and fonts retain their own free redistribution licenses and notices.
+Original code is licensed under [GPL-3.0-or-later](LICENSE). Bundled libraries, geographic data, fonts, and Adhan recordings retain their own free licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,25 +1,22 @@
 # Contributing
 
-Read AGENTS.md, HANDOFF.md and the approved implementation plan before changing scope.
-Use small reviewable commits. Never equate a draft milestone with a completed v1.
+Read [AGENTS.md](AGENTS.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before making larger changes. Keep commits small, focused, and easy to review.
 
-Use the pinned JDK/Gradle/SDK and wrapper checksums in docs/TOOLCHAIN.md. Run core and
-vendored upstream tests, relevant lint/build tasks and scripts/check_manifest.py.
-Use meaningful domain tests for dates, unknown records, pause precedence, concurrency
-and Android lifecycle behavior. Do not infer physical reliability from compilation.
+## Building and testing
 
-Keep Android code outside core, reuse the pinned engines rather than writing astronomy,
-and preserve the documented license/provenance for copied code, audio, fonts and data.
-Review dependency locks and verification changes; never accept a checksum mismatch by
-replacing a trusted value. No runtime network, backend, telemetry or new framework
-without an explicit scope decision.
+Use the pinned JDK, Gradle, and Android SDK versions in [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md). Before opening a pull request, run:
 
-Production signing is outside ordinary development. Synthetic fixtures exist only in
-debug or isolated benchmark variants. Do not run destructive emulator fixture scripts
-on a real phone, commit credentials, or upload private user data.
+```sh
+./gradlew :core:test :praytimes:test :app:lintDebug :app:assembleDebug
+python3 scripts/check_manifest.py
+```
 
-UI changes need actual normal/200% screenshots in both directions, all four languages,
-contrast/touch-target/semantics checks and deliberate typography. Arabic shaping and
-TalkBack review require human/device evidence. Record test evidence and limitations
-in docs/PROGRESS.md. Include the problem, resulting behavior and relevant validation
-in PR descriptions. Do not merge/publish without the agreed review.
+Review any changes to dependency locks or `gradle/verification-metadata.xml` carefully rather than overwriting checksum mismatches blindly.
+
+## Guidelines
+
+- **Module boundaries**: Keep Android framework code out of `:core`, and reuse the bundled Adhan and PrayTimes engines rather than writing custom astronomy.
+- **Privacy**: Do not add runtime `INTERNET` permission, accounts, telemetry, or third-party SDKs that transmit user data. Keep Prayer Focus metadata-only (`canRetrieveWindowContent="false"`).
+- **Explicit tracking**: Never infer missed prayers or record a prayer automatically when an alarm or Focus overlay is dismissed.
+- **Localization & accessibility**: Keep `values`, `values-ar`, `values-ru`, and `values-az` strings in sync (lint treats warnings as errors). Verify light/dark themes, RTL layout, and 200% text scaling for UI changes.
+- **Licensing & device safety**: Preserve attribution and license files for third-party code, audio, fonts, and geographic data. Never commit signing keys, run destructive emulator scripts on a personal phone, or upload private user data.
