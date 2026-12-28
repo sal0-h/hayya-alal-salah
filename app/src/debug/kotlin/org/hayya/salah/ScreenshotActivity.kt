@@ -42,8 +42,15 @@ class ScreenshotActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
         if (route == "focus-overlay") {
-            setContentView(org.hayya.salah.focus.focusOverlayContent(this,language,
-                AppearancePreferences(theme = if (dark) ThemePreference.DARK else ThemePreference.LIGHT),Prayer.FAJR,{},{}))
+            setContentView(
+                org.hayya.salah.focus.focusOverlayContent(
+                    this, language,
+                    AppearancePreferences(theme = if (dark) ThemePreference.DARK else ThemePreference.LIGHT),
+                    Prayer.FAJR, {}, {},
+                    expiresAt = Instant.parse("2026-11-13T03:45:00Z"),
+                    zone = ZoneId.of("Asia/Baku"),
+                )
+            )
             androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).apply {
                 isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
             }
@@ -85,7 +92,7 @@ class ScreenshotActivity : ComponentActivity() {
                 target?.let { key -> RecordDialog(key, false, onSave = { status ->
                     history = history.copy(records = if (status == null) history.records - key else history.records +
                         (key to PrayerRecord(key,status,fixed.instant(),fixed.instant(),place.zone))); target = null
-                }, onDismiss = { target = null }) }
+                }, onDismiss = { target = null }, current = history.records[key]?.status) }
             }
         }
     }

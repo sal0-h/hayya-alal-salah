@@ -156,7 +156,7 @@
     <string name="builtin_adhan_2">Əhməd Xələf · Azan 2</string>
     <string name="builtin_fajr">Əhməd Xələf · Sübh</string>
     <string name="prayer_focus">Namaz diqqət rejimi</string>
-    <string name="focus_block_explanation">Seçilmiş tətbiqlər namaz tamamlanmış və ya üzrlü kimi qeyd edilənədək bloklanır. Rejim növbəti namazda, Sübh üçün isə günəş çıxanda bitir. Təcili keçid namazı qeyd etmir.</string>
+    <string name="focus_block_explanation">Namaz vaxtıdır. Tətbiqləri açmaq üçün qeyd edin.</string>
     <string name="focus_disclosure">Rejim açıq tətbiqi müəyyən etmək və seçdiyiniz tətbiqləri bloklamaq üçün Android əlçatanlıq xidmətindən istifadə edir. Ekran məzmununu, mesajları və düymə basmalarını oxumur, ekran şəkli çəkmir, jest etmir və məlumat göndərmir. Telefon, əsas ekran, klaviatura, ayarlar və təcili funksiyalar əlçatandır. Android əlçatanlıq ayarlarından istənilən vaxt söndürə bilərsiniz.</string>
     <string name="enable_focus">Namaz diqqət rejimini aktiv et</string>
     <string name="focus_permission">Əlçatanlıq ayarlarını aç</string>
@@ -252,4 +252,22 @@
     <string name="pause_date_range">%1$s – %2$s</string>
     <string name="previous_day">Əvvəlki gün</string>
     <string name="next_day">Növbəti gün</string>
+    <string name="hold_to_bypass">Keçid üçün basıb saxlayın</string>
+    <string name="keep_holding">Basıb saxlamağa davam edin…</string>
+    <string name="hold_to_stop">Dayandırmaq üçün basıb saxlayın</string>
+    <string name="focus_ends_at">%1$s-dək</string>
+    <string name="focus_active_status">Aktiv · %1$s tətbiq</string>
+    <string name="focus_ready_status">Əlçatanlıq xidməti qoşuludur</string>
+    <string name="alerts_active_count">%1$s aktiv</string>
+    <string name="preview_sound">Səsi yoxla</string>
+    <string name="stop_preview">Dayandır</string>
+    <string name="settings_group_times">Namaz vaxtları</string>
+    <string name="settings_group_reminders">Xatırlatmalar və fokus</string>
+    <string name="settings_group_app">Tətbiq</string>
+    <string name="current_prayer">İndi</string>
+    <string name="wrong_answer">Yanlışdır, yenidən yoxlayın</string>
+    <string name="qibla_aligned">Qiblə istiqamətində</string>
+    <string name="channel_prayer_reminders">Namaz bildirişləri</string>
+    <string name="channel_adhan_playback">Azan səsləndirilməsi</string>
+    <string name="yesterday">Dünən</string>
 </resources>

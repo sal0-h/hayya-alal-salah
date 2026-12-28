@@ -80,6 +80,10 @@ class FocusIntegrationTest {
                 button
             }
             assertTrue(checkNotNull(bypass).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            delay(350)
+            // Quick tap must not bypass; hold (long-click for accessibility) confirms emergency bypass.
+            overlay(true)
+            assertTrue(checkNotNull(bypass).performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
             overlay(false)
             assertNull(app.repository.snapshot().records[window.target])
             withTimeout(5000) { app.settings.preferences.first { it.focus.bypass?.target == window.target } }

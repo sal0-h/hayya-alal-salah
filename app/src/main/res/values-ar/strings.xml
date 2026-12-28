@@ -156,7 +156,7 @@
     <string name="builtin_adhan_2">أحمد خلف · أذان ٢</string>
     <string name="builtin_fajr">أحمد خلف · الفجر</string>
     <string name="prayer_focus">التركيز على الصلاة</string>
-    <string name="focus_block_explanation">تبقى التطبيقات المحددة محظورة حتى تسجيل أداء الصلاة أو العذر. ينتهي التركيز عند الصلاة التالية، وللفجر عند الشروق. التجاوز الطارئ لا يسجّل الصلاة.</string>
+    <string name="focus_block_explanation">حان وقت الصلاة. سجّلها لفتح التطبيقات.</string>
     <string name="focus_disclosure">يستخدم التركيز خدمة تسهيل الاستخدام في أندرويد لمعرفة التطبيق المفتوح وعرض طبقة حظر فوق التطبيقات التي تختارها. لا يقرأ محتوى الشاشة أو الرسائل أو ضغطات المفاتيح، ولا يلتقط صورًا أو ينفّذ إيماءات أو يرسل بيانات. يبقى الهاتف والشاشة الرئيسية ولوحة المفاتيح والإعدادات ووظائف الطوارئ متاحة. يمكنك إيقافه من تسهيل الاستخدام في أندرويد في أي وقت.</string>
     <string name="enable_focus">تفعيل التركيز على الصلاة</string>
     <string name="focus_permission">فتح إعدادات تسهيل الاستخدام</string>
@@ -252,4 +252,22 @@
     <string name="pause_date_range">%1$s – %2$s</string>
     <string name="previous_day">اليوم السابق</string>
     <string name="next_day">اليوم التالي</string>
+    <string name="hold_to_bypass">اضغط مطوّلًا للتجاوز</string>
+    <string name="keep_holding">استمر بالضغط…</string>
+    <string name="hold_to_stop">اضغط مطوّلًا للإيقاف</string>
+    <string name="focus_ends_at">ينتهي عند %1$s</string>
+    <string name="focus_active_status">نشط · %1$s تطبيقات</string>
+    <string name="focus_ready_status">خدمة تسهيل الاستخدام متصلة</string>
+    <string name="alerts_active_count">%1$s مفعّلة</string>
+    <string name="preview_sound">معاينة الصوت</string>
+    <string name="stop_preview">إيقاف المعاينة</string>
+    <string name="settings_group_times">مواقيت الصلاة</string>
+    <string name="settings_group_reminders">التنبيهات والتركيز</string>
+    <string name="settings_group_app">التطبيق</string>
+    <string name="current_prayer">الآن</string>
+    <string name="wrong_answer">إجابة غير صحيحة، حاول مجددًا</string>
+    <string name="qibla_aligned">باتجاه القبلة</string>
+    <string name="channel_prayer_reminders">إشعارات الصلاة</string>
+    <string name="channel_adhan_playback">تشغيل الأذان</string>
+    <string name="yesterday">أمس</string>
 </resources>

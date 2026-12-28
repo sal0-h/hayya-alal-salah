@@ -156,7 +156,7 @@
     <string name="builtin_adhan_2">Ахмед Халаф · Азан 2</string>
     <string name="builtin_fajr">Ахмед Халаф · Фаджр</string>
     <string name="prayer_focus">Сосредоточенность на намазе</string>
-    <string name="focus_block_explanation">Выбранные приложения блокируются до отметки намаза выполненным или уважительно пропущенным. Блокировка заканчивается при следующем намазе; для Фаджра — на восходе. Экстренный обход не отмечает намаз.</string>
+    <string name="focus_block_explanation">Время намаза. Отметьте его, чтобы разблокировать приложения.</string>
     <string name="focus_disclosure">Режим использует специальные возможности Android, чтобы определять открытое приложение и показывать блокирующий экран поверх выбранных приложений. Он не читает содержимое экрана, сообщения или нажатия клавиш, не делает снимки, не выполняет жесты и не отправляет данные. Телефон, главный экран, клавиатура, настройки и экстренные функции доступны. Режим можно отключить в специальных возможностях Android.</string>
     <string name="enable_focus">Включить режим</string>
     <string name="focus_permission">Открыть специальные возможности</string>
@@ -252,4 +252,22 @@
     <string name="pause_date_range">%1$s – %2$s</string>
     <string name="previous_day">Предыдущий день</string>
     <string name="next_day">Следующий день</string>
+    <string name="hold_to_bypass">Удерживайте для обхода</string>
+    <string name="keep_holding">Продолжайте удерживать…</string>
+    <string name="hold_to_stop">Удерживайте для остановки</string>
+    <string name="focus_ends_at">До %1$s</string>
+    <string name="focus_active_status">Активен · приложений: %1$s</string>
+    <string name="focus_ready_status">Служба специальных возможностей подключена</string>
+    <string name="alerts_active_count">Активно: %1$s</string>
+    <string name="preview_sound">Прослушать звук</string>
+    <string name="stop_preview">Остановить</string>
+    <string name="settings_group_times">Время намаза</string>
+    <string name="settings_group_reminders">Напоминания и фокус</string>
+    <string name="settings_group_app">Приложение</string>
+    <string name="current_prayer">Сейчас</string>
+    <string name="wrong_answer">Неверно, попробуйте ещё раз</string>
+    <string name="qibla_aligned">Направление на Киблу</string>
+    <string name="channel_prayer_reminders">Уведомления о намазе</string>
+    <string name="channel_adhan_playback">Воспроизведение азана</string>
+    <string name="yesterday">Вчера</string>
 </resources>

@@ -1,11 +1,15 @@
 # Project instructions
 
-Read HANDOFF.md, docs/IMPLEMENTATION_PLAN.md and docs/RESEARCH.md before implementation. The product interview and architecture decisions are complete; implementation is approved. Keep a progress record distinguishing implemented, automated-tested and physically-tested behavior.
+Native Android prayer-times, tracking, alarm, and Prayer Focus app written in Kotlin and Jetpack Compose.
 
-Build native Android in Kotlin/Compose. Preserve the isolated core, offline behavior, explicit prayer tracking semantics, two reused calculation engines, GPL licensing and four-language accessibility requirements. Do not add Rust, a backend, analytics, generative AI, billing or unnecessary frameworks.
+## Core constraints
+- **Offline & private**: No runtime Internet permission, backend, accounts, analytics, ads, or billing. Keep Prayer Focus metadata-only (`canRetrieveWindowContent="false"`).
+- **Prayer tracking**: Explicit statuses only (`ON_TIME`, `MADE_UP`, `MISSED`, `EXCUSED`); never infer missed prayers or log automatically on alarm dismissal/bypass.
+- **Engines & licensing**: Reuse the pinned Adhan + PrayTimes engines; GPL-3.0-or-later; only redistributable audio/font/data assets.
+- **Languages & accessibility**: Keep `values`, `values-ar`, `values-ru`, and `values-az` strings in sync (lint treats warnings as errors). Support RTL and large system text sizes cleanly.
+- **Design**: Calm, original contemporary Islamic geometry — not a cluttered card dashboard.
 
-The visual identity must be original: contemporary Islamic geometry and a geometric next-prayer marker, not a generic card dashboard or Just Pray clone. Inspect actual screenshots at normal and large text sizes in both directions. Typography, spacing, contrast and motion are deliberate design work.
-
-Development runs on Dukhan/cloud CI; real-device QA is local on Salman's S23 Ultra. Do not claim alarm/Doze/OEM behavior has passed without actual testing. Do not upload private user data or sign with production credentials during ordinary builds.
-
-Use small reviewable milestones, meaningful correctness tests and pinned dependencies. Keep onboarding/product screens free of implementation details unless those details help users make a decision. No copyrighted or noncommercial-only audio/assets without an appropriate free redistribution license.
+## Workflow & device safety
+- Keep commits small, focused, and easy to review.
+- `org.hayya.salah.dev` (debug build) installs side-by-side for local testing. Never wipe or reset Salman's personal `org.hayya.salah.qa` installation or upload private device data.
+- GitHub Actions builds and signs upgradeable `org.hayya.salah.qa` APKs and runs the lint, core, screenshot, and API 26–37 emulator suites.

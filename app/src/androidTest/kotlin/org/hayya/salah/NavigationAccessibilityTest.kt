@@ -71,7 +71,7 @@ class NavigationAccessibilityTest {
         lastThird.performScrollTo().assertIsOff().performClick()
         midnight.assertIsOn()
         lastThird.assertIsOn()
-        compose.onNodeWithTag("screen-back").performScrollTo().performClick()
+        compose.onNodeWithTag("screen-back").performClick()
         compose.onNodeWithTag("nav-today").performClick()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("today-night-last-third").fetchSemanticsNodes().isNotEmpty()
