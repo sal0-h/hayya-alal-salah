@@ -173,16 +173,6 @@ import kotlin.math.cos
                 val direction = ((bearing.toFloat() - liveHeading + 360f) % 360f)
                 val delta = abs(((direction + 180f) % 360f) - 180f)
                 val aligned = delta <= 5f
-                if (aligned) {
-                    Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
-                        Text(
-                            stringResource(R.string.qibla_aligned),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                    }
-                }
                 val description = stringResource(R.string.qibla_true_bearing, formatted)
                 val color = MaterialTheme.colorScheme.primary
                 val wash = MaterialTheme.colorScheme.primaryContainer
@@ -215,12 +205,26 @@ import kotlin.math.cos
                         drawPath(path, color)
                     }
                 }
-                Text(
-                    stringResource(R.string.qibla_hold_flat),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                // Fixed bottom status slot keeps the compass perfectly steady when aligning.
+                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                    if (aligned) {
+                        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
+                            Text(
+                                stringResource(R.string.qibla_aligned),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.qibla_hold_flat),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             } else {
                 Text(
                     stringResource(if (received) R.string.qibla_unstable_heading else R.string.qibla_numeric_fallback),

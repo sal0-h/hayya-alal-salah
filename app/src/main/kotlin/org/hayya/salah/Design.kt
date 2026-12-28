@@ -117,13 +117,13 @@ internal val LocalAppearance = staticCompositionLocalOf { AppearancePreferences(
     val fillWash = MaterialTheme.colorScheme.surfaceContainerLow
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     Box(
-        Modifier.fillMaxWidth().testTag("prayer-data-ready").heightIn(min = 132.dp),
+        Modifier.fillMaxWidth().testTag("prayer-data-ready").heightIn(min = 112.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.matchParentSize().clearAndSetSemantics { }) {
             // Contemporary eight-sided time frame with subtle geometric corner cuts and top compass diamond.
-            val inset = 8.dp.toPx()
-            val cut = 26.dp.toPx().coerceAtMost(size.minDimension * 0.25f)
+            val inset = 7.dp.toPx()
+            val cut = 22.dp.toPx().coerceAtMost(size.minDimension * 0.24f)
             val w = size.width
             val h = size.height
             val fillPath = Path().apply {
@@ -168,17 +168,17 @@ internal val LocalAppearance = staticCompositionLocalOf { AppearancePreferences(
 
             val diamond = Path().apply {
                 moveTo(w / 2f, 1.dp.toPx())
-                lineTo(w / 2f + 6.dp.toPx(), inset)
+                lineTo(w / 2f + 5.dp.toPx(), inset)
                 lineTo(w / 2f, inset * 2f - 1.dp.toPx())
-                lineTo(w / 2f - 6.dp.toPx(), inset)
+                lineTo(w / 2f - 5.dp.toPx(), inset)
                 close()
             }
             drawPath(diamond, accent)
         }
         Column(
-            Modifier.padding(horizontal = 28.dp, vertical = 18.dp),
+            Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
                 stringResource(R.string.next_prayer),
@@ -189,7 +189,7 @@ internal val LocalAppearance = staticCompositionLocalOf { AppearancePreferences(
             Text(name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(
                 time,
-                style = MaterialTheme.typography.displaySmall.copy(
+                style = MaterialTheme.typography.headlineLarge.copy(
                     textDirection = TextDirection.Ltr,
                     fontFeatureSettings = "tnum",
                 ),
@@ -203,7 +203,7 @@ internal val LocalAppearance = staticCompositionLocalOf { AppearancePreferences(
             ) {
                 Text(
                     remaining,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = accent,
                     textAlign = TextAlign.Center,

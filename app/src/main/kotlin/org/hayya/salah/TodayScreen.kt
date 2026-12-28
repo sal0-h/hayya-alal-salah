@@ -2,7 +2,9 @@
 package org.hayya.salah
 
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
@@ -82,15 +84,15 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
 
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showLegend by rememberSaveable { mutableStateOf(false) }
-    // Prefetch calculations without composing an entire offscreen timetable.
-    LaunchedEffect(timetable, pager.settledPage) {
-        val date = timetableDay(pager.settledPage)
-        for (offset in listOf(0L, -1L, 1L, 2L)) timetable.load(date.plusDays(offset))
+    // Prefetch adjacent calculations ahead of swipes so left/right paging stays instant.
+    LaunchedEffect(timetable, pager.currentPage) {
+        val date = timetableDay(pager.currentPage)
+        for (offset in listOf(0L, -1L, 1L, -2L, 2L)) timetable.load(date.plusDays(offset))
     }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // Top header: place name + Qibla pill.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Top header: place name + Qibla pill + compact legend info icon.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).heightIn(min = 48.dp)
                     .testTag("today-location").clickable(onClick = onLocation)
@@ -120,9 +122,9 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
                 modifier = Modifier.clip(qiblaShape).clickable(onClick = onQibla),
             ) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_qibla),
@@ -137,9 +139,22 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
                     )
                 }
             }
+            val help = stringResource(R.string.status_legend)
+            IconButton(
+                onClick = { showLegend = true },
+                modifier = Modifier.size(48.dp).testTag("status-legend").semantics { contentDescription = help },
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_info),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
 
-        val selectedDate = if (pager.settledPage == todayPage && today.year !in 1900..2100) today else timetableDay(pager.settledPage)
+        val currentPage = pager.currentPage
+        val selectedDate = if (currentPage == todayPage && today.year !in 1900..2100) today else timetableDay(currentPage)
         val previousLabel = stringResource(R.string.previous_day)
         val nextLabel = stringResource(R.string.next_day)
         val hijri = remember(selectedDate, config.hijriAdjustment) {
@@ -149,8 +164,8 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
         // Date navigation bar.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(
-                onClick = { selectPage(pager.settledPage - 1) },
-                enabled = pager.settledPage > 0,
+                onClick = { selectPage(currentPage - 1) },
+                enabled = currentPage > 0,
                 modifier = Modifier.size(48.dp).testTag("today-previous"),
             ) {
                 Icon(painterResource(R.drawable.ic_chevron_previous), previousLabel)
@@ -159,14 +174,14 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
                 onClick = { showDatePicker = true },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("today-date").semantics {
                     customActions = buildList {
-                        if (pager.settledPage > 0) add(CustomAccessibilityAction(previousLabel) { selectPage(pager.settledPage - 1); true })
-                        if (pager.settledPage < lastTimetablePage) add(CustomAccessibilityAction(nextLabel) { selectPage(pager.settledPage + 1); true })
+                        if (currentPage > 0) add(CustomAccessibilityAction(previousLabel) { selectPage(currentPage - 1); true })
+                        if (currentPage < lastTimetablePage) add(CustomAccessibilityAction(nextLabel) { selectPage(currentPage + 1); true })
                     }
                 },
                 shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         dateLabel(selectedDate, FormatStyle.LONG),
                         style = MaterialTheme.typography.bodyMedium,
@@ -183,8 +198,8 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
                 }
             }
             IconButton(
-                onClick = { selectPage(pager.settledPage + 1) },
-                enabled = pager.settledPage < lastTimetablePage,
+                onClick = { selectPage(currentPage + 1) },
+                enabled = currentPage < lastTimetablePage,
                 modifier = Modifier.size(48.dp).testTag("today-next"),
             ) {
                 Icon(painterResource(R.drawable.ic_chevron_next), nextLabel)
@@ -193,11 +208,16 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
 
         HorizontalPager(
             state = pager,
+            beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("today-pager"),
             pageSpacing = 12.dp,
             verticalAlignment = Alignment.Top,
             flingBehavior = if (reducedMotion) PagerDefaults.flingBehavior(pager, snapAnimationSpec = snap(), snapPositionalThreshold = .25f)
-            else PagerDefaults.flingBehavior(pager, snapPositionalThreshold = .25f),
+            else PagerDefaults.flingBehavior(
+                pager,
+                snapAnimationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                snapPositionalThreshold = .25f,
+            ),
         ) { page ->
             val date = if (page == todayPage && (today.year !in 1900..2100)) today else timetableDay(page)
             val active = page == pager.currentPage
@@ -205,19 +225,17 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
             val dayScroll = if (active && scrollState != null) scrollState else rememberScrollState()
             Column(
                 Modifier.fillMaxSize().then(accessibility).verticalScroll(dayScroll).testTag("today-page-scroll"),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TodayPage(
                     config, place, date, today, now, history, onRecord, update, onPause, timetable,
                     reportDrawn = active,
-                    onLegend = { showLegend = true },
                     onToday = { selectPage(todayPage) },
                 )
-                Spacer(Modifier.height(6.dp))
             }
         }
     }
-    if (showDatePicker) PrayerDatePicker(timetableDay(pager.settledPage), onDismiss = { showDatePicker = false }) { picked ->
+    if (showDatePicker) PrayerDatePicker(timetableDay(pager.currentPage), onDismiss = { showDatePicker = false }) { picked ->
         selectPage(timetablePage(picked.toEpochDay()))
         showDatePicker = false
     }
@@ -236,7 +254,6 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
     onPause: () -> Unit,
     cache: TimetableCache,
     reportDrawn: Boolean,
-    onLegend: () -> Unit,
     onToday: () -> Unit,
 ) {
     val live = date == today
@@ -345,30 +362,15 @@ private fun timetableDay(page: Int) = LocalDate.ofEpochDay(firstTimetableDay + p
 
     if (history == null) Text(stringResource(R.string.storage_error), color = MaterialTheme.colorScheme.error)
 
-    // Timetable section card.
+    // Timetable section card (no redundant "Today" row on live day so all 6 rows fit without scroll).
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        if (!live) {
             Text(
-                if (live) stringResource(R.string.today) else dateLabel(date, FormatStyle.FULL),
+                dateLabel(date, FormatStyle.FULL),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() },
             )
-            val help = stringResource(R.string.status_legend)
-            IconButton(
-                onClick = onLegend,
-                modifier = Modifier.size(48.dp).testTag("status-legend").semantics { contentDescription = help },
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_info),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
         }
 
         GroupCard {
@@ -539,7 +541,7 @@ private val prayerRows = listOf(Prayer.FAJR, null, Prayer.DHUHR, Prayer.ASR, Pra
             } else {
                 val edit = stringResource(R.string.edit_prayer_status, label)
                 Row(
-                    textModifier.heightIn(min = 52.dp)
+                    textModifier.heightIn(min = 48.dp)
                         .testTag("record-open-${key.prayer.name.lowercase()}")
                         .clickable(enabled = history != null) { onRecord(key) }
                         .semantics {
@@ -547,7 +549,7 @@ private val prayerRows = listOf(Prayer.FAJR, null, Prayer.DHUHR, Prayer.ASR, Pra
                             contentDescription = "$label, $state"
                             onClick(label = edit, action = null)
                         }
-                        .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -592,7 +594,7 @@ private val prayerRows = listOf(Prayer.FAJR, null, Prayer.DHUHR, Prayer.ASR, Pra
     val rowBg = if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     else androidx.compose.ui.graphics.Color.Transparent
     Row(
-        modifier.fillMaxWidth().background(rowBg).heightIn(min = 52.dp),
+        modifier.fillMaxWidth().background(rowBg).heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

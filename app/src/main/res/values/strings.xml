@@ -156,7 +156,7 @@
     <string name="builtin_adhan_2">Ahmed Khalaf · Adhan 2</string>
     <string name="builtin_fajr">Ahmed Khalaf · Fajr</string>
     <string name="prayer_focus">Prayer Focus</string>
-    <string name="focus_block_explanation">Selected apps stay blocked until this prayer is recorded as completed or excused. Focus expires at the next prayer; Fajr expires at sunrise. Emergency bypass does not record a prayer.</string>
+    <string name="focus_block_explanation">Time for prayer. Record it to unlock.</string>
     <string name="focus_disclosure">Prayer Focus uses Android Accessibility to notice which app is open and display a blocking overlay over apps you select. It does not read screen content, messages or keystrokes, take screenshots, perform gestures or send data. Phone, launcher, keyboard, settings and emergency functions remain available. You can turn it off in Android Accessibility at any time.</string>
     <string name="enable_focus">Enable Prayer Focus</string>
     <string name="focus_permission">Open Accessibility settings</string>

@@ -228,22 +228,28 @@ internal fun statusSymbol(status: PrayerStatus?) = when (status) {
     onDismiss: () -> Unit,
     current: PrayerStatus? = null,
 ) {
-    AlertDialog(
-        modifier = Modifier.testTag("record-dialog").semantics { testTagsAsResourceId = true },
-        onDismissRequest = { if (!busy) onDismiss() },
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(prayerName(key.prayer), style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    dateLabel(key.date, FormatStyle.FULL),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Dialog(onDismissRequest = { if (!busy) onDismiss() }) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 320.dp)
+                .testTag("record-dialog").semantics { testTagsAsResourceId = true },
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(prayerName(key.prayer), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        dateLabel(key.date, FormatStyle.LONG),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
                 PrayerStatus.entries.forEach { status ->
                     val selected = current == status
                     val shape = RoundedCornerShape(12.dp)
@@ -271,11 +277,11 @@ internal fun statusSymbol(status: PrayerStatus?) = when (status) {
                             .clickable(enabled = !busy) { onSave(status) },
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Surface(color = badgeBg, shape = CircleShape, modifier = Modifier.size(30.dp)) {
+                            Surface(color = badgeBg, shape = CircleShape, modifier = Modifier.size(28.dp)) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(statusSymbol(status), color = badgeFg, style = MaterialTheme.typography.labelLarge)
                                 }
@@ -287,28 +293,36 @@ internal fun statusSymbol(status: PrayerStatus?) = when (status) {
                                 modifier = Modifier.weight(1f),
                             )
                             if (selected) {
-                                Text("✓", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                                Text("✓", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
                             }
                         }
                     }
                 }
-                HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                TextButton(
-                    enabled = !busy,
-                    onClick = { onSave(null) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("record-clear"),
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        stringResource(R.string.clear_record),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    TextButton(
+                        enabled = !busy,
+                        onClick = { onSave(null) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("record-clear"),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.clear_record), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(
+                        enabled = !busy,
+                        onClick = onDismiss,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                    ) {
+                        Text(stringResource(R.string.cancel))
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
+        }
+    }
 }
 
 @Composable internal fun ToggleRow(label: String, checked: Boolean, enabled: Boolean = true, onChecked: (Boolean) -> Unit) {

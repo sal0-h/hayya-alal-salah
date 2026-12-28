@@ -156,7 +156,7 @@
     <string name="builtin_adhan_2">Əhməd Xələf · Azan 2</string>
     <string name="builtin_fajr">Əhməd Xələf · Sübh</string>
     <string name="prayer_focus">Namaz diqqət rejimi</string>
-    <string name="focus_block_explanation">Seçilmiş tətbiqlər namaz tamamlanmış və ya üzrlü kimi qeyd edilənədək bloklanır. Rejim növbəti namazda, Sübh üçün isə günəş çıxanda bitir. Təcili keçid namazı qeyd etmir.</string>
+    <string name="focus_block_explanation">Namaz vaxtıdır. Tətbiqləri açmaq üçün qeyd edin.</string>
     <string name="focus_disclosure">Rejim açıq tətbiqi müəyyən etmək və seçdiyiniz tətbiqləri bloklamaq üçün Android əlçatanlıq xidmətindən istifadə edir. Ekran məzmununu, mesajları və düymə basmalarını oxumur, ekran şəkli çəkmir, jest etmir və məlumat göndərmir. Telefon, əsas ekran, klaviatura, ayarlar və təcili funksiyalar əlçatandır. Android əlçatanlıq ayarlarından istənilən vaxt söndürə bilərsiniz.</string>
     <string name="enable_focus">Namaz diqqət rejimini aktiv et</string>
     <string name="focus_permission">Əlçatanlıq ayarlarını aç</string>
