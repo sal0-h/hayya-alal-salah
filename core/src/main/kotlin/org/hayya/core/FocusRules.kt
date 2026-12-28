@@ -21,6 +21,25 @@ fun focusWindow(schedules: List<DailySchedule>, selected: Set<Prayer>, records: 
     return FocusWindow(current.key, current.at, expiry)
 }
 
+/** Next instant when [focusWindow] could transition on or off (prayer boundary, expiry, or pause day change). */
+fun nextFocusBoundary(
+    schedules: List<DailySchedule>,
+    pauses: List<PauseInterval>,
+    now: Instant,
+    zone: java.time.ZoneId,
+    active: FocusWindow? = null,
+): Instant? {
+    val localDate = now.atZone(zone).toLocalDate()
+    val followingDate = localDate.plusDays(1)
+    val pauseBoundary = if (pauses.any { (localDate in it) != (followingDate in it) })
+        followingDate.atStartOfDay(zone).toInstant() else null
+    val midnight = followingDate.atStartOfDay(zone).toInstant()
+    return (schedules.flatMap { it.prayers.values + it.sunrise } +
+        listOfNotNull(active?.expiresAt, pauseBoundary, midnight))
+        .filter { it > now }
+        .minOrNull()
+}
+
 enum class ChallengeDifficulty(val questions: Int) { OFF(0), EASY(1), MEDIUM(3), HARD(5) }
 data class ArithmeticQuestion(val left: Int, val right: Int, val multiply: Boolean) {
     val answer get() = if (multiply) left * right else left + right

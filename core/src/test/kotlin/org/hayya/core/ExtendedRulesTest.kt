@@ -64,6 +64,8 @@ class ExtendedRulesTest {
         val missed = PrayerRecord(w.target, PrayerStatus.MISSED, now, now, zone)
         assertNotNull(focusWindow(listOf(s), setOf(Prayer.FAJR), mapOf(w.target to missed), emptyList(), now))
         assertNull(focusWindow(listOf(s), setOf(Prayer.FAJR), emptyMap(), listOf(PauseInterval(date,date)), now))
+        assertEquals(s.sunrise, nextFocusBoundary(listOf(s), emptyList(), now, s.zone, w))
+        assertEquals(s.prayers.getValue(Prayer.DHUHR), nextFocusBoundary(listOf(s), emptyList(), s.sunrise.plusSeconds(60), s.zone, null))
     }
     @Test fun `Hijri display adjustment is independent of prayer settings and qibla uses actual point`() {
         val h = ummAlQuraDisplay(date, 1)
