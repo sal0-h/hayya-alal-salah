@@ -2,6 +2,7 @@
 package org.hayya.salah.focus
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.*
@@ -14,6 +15,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.*
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.hayya.core.Prayer
@@ -185,6 +187,7 @@ internal fun focusOverlayContent(
     return root
 }
 
+@SuppressLint("ViewConstructor")
 private class GeometricFocusEmblem(context: Context, accent: Int, fill: Int) : View(context) {
     private val density = context.resources.displayMetrics.density
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill; style = Paint.Style.FILL }
@@ -247,6 +250,7 @@ private class GeometricFocusEmblem(context: Context, accent: Int, fill: Int) : V
 }
 
 /** Deliberate press-and-hold fill button so emergency bypass cannot be triggered reflexively. */
+@SuppressLint("ViewConstructor")
 private class HoldToBypassView(
     context: Context,
     private val title: String,
@@ -448,17 +452,16 @@ private class HoldToBypassView(
         if (progress > 0f) {
             clipPath.reset()
             clipPath.addRoundRect(boundsRect, cornerRadius, cornerRadius, Path.Direction.CW)
-            val save = canvas.save()
-            canvas.clipPath(clipPath)
-            val fillWidth = w * progress.coerceIn(0f, 1f)
-            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-            val left = if (rtl) w - fillWidth else 0f
-            val right = if (rtl) w else fillWidth
-            canvas.drawRect(left, 0f, right, h, fillPaint)
-            val edgeWidth = 2.5f * density
-            val edgeX = if (rtl) left else (right - edgeWidth).coerceAtLeast(0f)
-            canvas.drawRect(edgeX, 0f, edgeX + edgeWidth, h, edgePaint)
-            canvas.restoreToCount(save)
+            canvas.withClip(clipPath) {
+                val fillWidth = w * progress.coerceIn(0f, 1f)
+                val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val left = if (rtl) w - fillWidth else 0f
+                val right = if (rtl) w else fillWidth
+                drawRect(left, 0f, right, h, fillPaint)
+                val edgeWidth = 2.5f * density
+                val edgeX = if (rtl) left else (right - edgeWidth).coerceAtLeast(0f)
+                drawRect(edgeX, 0f, edgeX + edgeWidth, h, edgePaint)
+            }
         }
         canvas.drawRoundRect(boundsRect, cornerRadius, cornerRadius, borderPaint)
     }
