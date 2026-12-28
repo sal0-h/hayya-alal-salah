@@ -22,7 +22,9 @@ object AlertNotifications {
     fun channels(context: Context) {
         val strings = DeliveryLocale.context(context)
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.deleteNotificationChannel(LEGACY_SILENT_PRAYERS)
+        if (AlarmCoordinator.unlocked(context)) {
+            runCatching { manager.deleteNotificationChannel(LEGACY_SILENT_PRAYERS) }
+        }
         // Standard notification channel keeps the system alert sound for notification-mode reminders.
         manager.createNotificationChannel(
             NotificationChannel(PRAYERS, strings.getString(R.string.channel_prayer_reminders), NotificationManager.IMPORTANCE_DEFAULT).apply {

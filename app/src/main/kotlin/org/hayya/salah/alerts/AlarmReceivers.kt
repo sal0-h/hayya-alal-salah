@@ -29,7 +29,10 @@ class AlarmReceiver : BroadcastReceiver() {
         val token = intent.getStringExtra("token") ?: return@background
         val entry = AlarmCoordinator.deliver(context, id, token) ?: return@background
         if (AlertNotifications.ready(context, entry.isFajr)) {
-            if (entry.sound != null && AlarmPlayback.canPlayNow(context, entry)) {
+            if (entry.isFajr) {
+                AlertNotifications.show(context, entry)
+                if (entry.sound != null) AlarmPlayback.start(context, entry)
+            } else if (entry.sound != null && AlarmPlayback.canPlayNow(context, entry)) {
                 AlarmPlayback.start(context, entry)
             } else {
                 AlertNotifications.show(context, entry)

@@ -46,23 +46,14 @@ class PrayerFocusService : AccessibilityService() {
     private var activeWindow: FocusWindow? = null
     private var nextBoundaryAt: Instant? = null
     private var lastEventTypes: Int = -1
-    private var pendingHomeTarget: String? = null
     private var receiverRegistered = false
 
     private val boundary = Runnable { recomputeState() }
-    private val homeSafetyKick = Runnable {
-        val target = pendingHomeTarget
-        pendingHomeTarget = null
-        if (target != null && foreground == target && overlay == null) {
-            performGlobalAction(GLOBAL_ACTION_HOME)
-        }
-    }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_ON -> recomputeState()
-                Intent.ACTION_SCREEN_OFF -> handler.removeCallbacks(homeSafetyKick)
+            if (intent.action == Intent.ACTION_USER_PRESENT || intent.action == Intent.ACTION_SCREEN_ON) {
+                recomputeState()
             }
         }
     }
@@ -119,47 +110,39 @@ class PrayerFocusService : AccessibilityService() {
         val isBlockedTarget = prefs != null && prefs.focus.enabled &&
             name in prefs.focus.packages && name !in packages.excluded
         val className = event.className?.toString().orEmpty()
-        val isRecentsOverlay = name == "com.android.systemui" &&
+        val isRecentsOverlay = (name == "com.android.systemui" || name in packages.homes) &&
             (className.contains("Recents", ignoreCase = true) || className.contains("Overview", ignoreCase = true))
-        val isHomeOrRecents = name in packages.homes || isRecentsOverlay
-        val isTransientSystem = !isBlockedTarget && !isHomeOrRecents &&
+        val isHome = name in packages.homes
+        val isTransientSystem = !isBlockedTarget && !isRecentsOverlay &&
             (name in packages.transientSystem || !event.isFullScreen)
 
         if (isBlockedTarget) {
-            cancelHomeKick()
             foreground = name
             onForegroundChanged()
             return
         }
 
         // Never let transient overlays (notification shade, volume bar, keyboard, Edge panel,
-        // popups) dismiss an active blocking overlay or erase the underlying blocked app.
+        // gesture hint, popups) dismiss an active blocking overlay or erase the blocked app.
         if (isTransientSystem) return
 
-        // If the user swipes up from a blocked app to Home/Recents while the overlay is showing,
-        // hide the overlay and send Home so a partial swipe-up cannot drop back into the blocked app.
-        if (overlay != null && isHomeOrRecents) {
+        // If a Recents/Overview swipe interrupts an active overlay, send Home once cleanly
+        // so cancelling a swipe-up cannot drop back into the blocked app underneath.
+        if (overlay != null && isRecentsOverlay) {
             foreground = name
             hide()
             performGlobalAction(GLOBAL_ACTION_HOME)
-            scheduleHomeKick(name)
             return
         }
 
-        cancelHomeKick()
+        if (overlay != null && isHome) {
+            foreground = name
+            hide()
+            return
+        }
+
         foreground = name
         onForegroundChanged()
-    }
-
-    private fun scheduleHomeKick(homePackage: String) {
-        handler.removeCallbacks(homeSafetyKick)
-        pendingHomeTarget = homePackage
-        handler.postDelayed(homeSafetyKick, 280L)
-    }
-
-    private fun cancelHomeKick() {
-        pendingHomeTarget = null
-        handler.removeCallbacks(homeSafetyKick)
     }
 
     private fun onForegroundChanged() {
@@ -335,7 +318,6 @@ class PrayerFocusService : AccessibilityService() {
         connection.value = false
         hide()
         cancelBoundary()
-        cancelHomeKick()
         return super.onUnbind(intent)
     }
 
@@ -343,7 +325,6 @@ class PrayerFocusService : AccessibilityService() {
         connection.value = false
         hide()
         cancelBoundary()
-        cancelHomeKick()
         if (receiverRegistered) {
             runCatching { unregisterReceiver(screenReceiver) }
             receiverRegistered = false
@@ -367,7 +348,6 @@ class PrayerFocusService : AccessibilityService() {
                 ownWindow = java.lang.ref.WeakReference(view)
                 ownFocusedAt = SystemClock.uptimeMillis()
                 instance?.get()?.let {
-                    it.cancelHomeKick()
                     it.foreground = it.packageName
                     it.applyOverlay(it.activeWindow)
                 }
@@ -391,7 +371,6 @@ class PrayerFocusService : AccessibilityService() {
 
         fun releaseOverlay() {
             instance?.get()?.let {
-                it.cancelHomeKick()
                 it.cancelBoundary()
                 it.hide()
                 it.disableSelf()
