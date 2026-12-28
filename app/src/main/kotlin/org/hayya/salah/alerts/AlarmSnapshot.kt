@@ -46,7 +46,7 @@ class AlarmSnapshot(context: Context, name: String = "upcoming-alarms") {
     @Synchronized fun claim(id: String, token: String, now: Instant): AlarmEntry? {
         val entries = read()
         val entry = entries.firstOrNull { it.id == id && it.token == token && !it.claimed } ?: return null
-        val tolerance = if (entry.isFajr) 600 else if (entry.kind == EventKind.AT_TIME) 300 else 120
+        val tolerance = if (entry.isFajr) 600 else if (entry.kind == EventKind.AT_TIME) 300 else 600
         if (now < entry.at.minusSeconds(2) || now > entry.at.plusSeconds(tolerance.toLong())) return null
         replace(entries.map { if (it.id == id) it.copy(claimed = true) else it })
         return entry
