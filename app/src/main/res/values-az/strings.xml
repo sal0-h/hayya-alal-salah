@@ -252,4 +252,22 @@
     <string name="pause_date_range">%1$s – %2$s</string>
     <string name="previous_day">Əvvəlki gün</string>
     <string name="next_day">Növbəti gün</string>
+    <string name="hold_to_bypass">Keçid üçün basıb saxlayın</string>
+    <string name="keep_holding">Basıb saxlamağa davam edin…</string>
+    <string name="hold_to_stop">Dayandırmaq üçün basıb saxlayın</string>
+    <string name="focus_ends_at">%1$s-dək</string>
+    <string name="focus_active_status">Aktiv · %1$s tətbiq</string>
+    <string name="focus_ready_status">Əlçatanlıq xidməti qoşuludur</string>
+    <string name="alerts_active_count">%1$s aktiv</string>
+    <string name="preview_sound">Səsi yoxla</string>
+    <string name="stop_preview">Dayandır</string>
+    <string name="settings_group_times">Namaz vaxtları</string>
+    <string name="settings_group_reminders">Xatırlatmalar və fokus</string>
+    <string name="settings_group_app">Tətbiq</string>
+    <string name="current_prayer">İndi</string>
+    <string name="wrong_answer">Yanlışdır, yenidən yoxlayın</string>
+    <string name="qibla_aligned">Qiblə istiqamətində</string>
+    <string name="channel_prayer_reminders">Namaz bildirişləri</string>
+    <string name="channel_adhan_playback">Azan səsləndirilməsi</string>
+    <string name="yesterday">Dünən</string>
 </resources>

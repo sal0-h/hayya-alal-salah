@@ -8,8 +8,10 @@ import android.os.SystemClock
 import android.view.Surface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -20,6 +22,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -37,8 +41,10 @@ import kotlin.math.cos
     val bearing = remember(place.point) { qiblaBearing(place.point) }
     DisposableEffect(place.point, owner, view) {
         val manager = context.getSystemService(SensorManager::class.java)
-        val vectors = listOfNotNull(manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR),
-            manager?.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR))
+        val vectors = listOfNotNull(
+            manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR),
+            manager?.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR),
+        )
         val accelerometer = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magnetometer = manager?.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
         val gravity = FloatArray(3)
@@ -46,8 +52,10 @@ import kotlin.math.cos
         val matrix = FloatArray(9)
         val workspace = HeadingWorkspace()
         val handler = Handler(Looper.getMainLooper())
-        val declination = GeomagneticField(place.point.latitude.toFloat(), place.point.longitude.toFloat(), 0f,
-            System.currentTimeMillis()).declination
+        val declination = GeomagneticField(
+            place.point.latitude.toFloat(), place.point.longitude.toFloat(), 0f,
+            System.currentTimeMillis(),
+        ).declination
         var vector: Sensor? = null
         var active = false
         var gravityAt = 0L
@@ -144,25 +152,82 @@ import kotlin.math.cos
         owner.lifecycle.addObserver(observer)
         onDispose { stop(); owner.lifecycle.removeObserver(observer) }
     }
-    SectionTitle(stringResource(R.string.qibla))
+
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val formatted = numeralLabel(String.format(locale, "%.1f°", bearing))
-    Text(stringResource(R.string.qibla_true_bearing, formatted), style = MaterialTheme.typography.headlineMedium)
-    if (heading == null) Text(stringResource(if (received) R.string.qibla_unstable_heading else R.string.qibla_numeric_fallback))
-    else {
-        Text(stringResource(R.string.qibla_hold_flat))
-        val description = stringResource(R.string.qibla_true_bearing, formatted)
-        val color = MaterialTheme.colorScheme.primary
-        val line = MaterialTheme.colorScheme.outline
-        val direction = ((bearing.toFloat() - heading!! + 360) % 360)
-        Canvas(Modifier.fillMaxWidth().height(280.dp).semantics { contentDescription = description }) {
-            val center = Offset(size.width / 2, size.height / 2)
-            val radius = size.minDimension * 0.4f
-            drawCircle(line, radius, center, style = Stroke(2.dp.toPx()))
-            repeat(12) { index -> rotate(index * 30f, center) { drawLine(line, center.copy(y = center.y - radius), center.copy(y = center.y - radius + 12.dp.toPx()), 2.dp.toPx()) } }
-            rotate(direction, center) {
-                val path = Path().apply { moveTo(center.x, center.y - radius * 0.85f); lineTo(center.x - radius * 0.22f, center.y + radius * 0.3f); lineTo(center.x, center.y + radius * 0.1f); lineTo(center.x + radius * 0.22f, center.y + radius * 0.3f); close() }
-                drawPath(path, color)
+    GroupCard {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(place.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.qibla_true_bearing, formatted),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+            )
+            val liveHeading = heading
+            if (liveHeading != null) {
+                val direction = ((bearing.toFloat() - liveHeading + 360f) % 360f)
+                val delta = abs(((direction + 180f) % 360f) - 180f)
+                val aligned = delta <= 5f
+                if (aligned) {
+                    Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
+                        Text(
+                            stringResource(R.string.qibla_aligned),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+                val description = stringResource(R.string.qibla_true_bearing, formatted)
+                val color = MaterialTheme.colorScheme.primary
+                val wash = MaterialTheme.colorScheme.primaryContainer
+                val line = MaterialTheme.colorScheme.outlineVariant
+                Canvas(Modifier.fillMaxWidth().height(260.dp).semantics { contentDescription = description }) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    val radius = size.minDimension * 0.42f
+                    if (aligned) drawCircle(wash, radius, center)
+                    drawCircle(if (aligned) color else line, radius, center, style = Stroke(if (aligned) 2.5.dp.toPx() else 1.5.dp.toPx()))
+                    drawCircle(line.copy(alpha = 0.5f), radius * 0.72f, center, style = Stroke(1.dp.toPx()))
+                    repeat(12) { index ->
+                        val major = index % 3 == 0
+                        rotate(index * 30f, center) {
+                            drawLine(
+                                if (major) color.copy(alpha = 0.7f) else line,
+                                center.copy(y = center.y - radius),
+                                center.copy(y = center.y - radius + (if (major) 14.dp.toPx() else 8.dp.toPx())),
+                                if (major) 2.dp.toPx() else 1.25.dp.toPx(),
+                            )
+                        }
+                    }
+                    rotate(direction, center) {
+                        val path = Path().apply {
+                            moveTo(center.x, center.y - radius * 0.82f)
+                            lineTo(center.x - radius * 0.18f, center.y + radius * 0.25f)
+                            lineTo(center.x, center.y + radius * 0.08f)
+                            lineTo(center.x + radius * 0.18f, center.y + radius * 0.25f)
+                            close()
+                        }
+                        drawPath(path, color)
+                    }
+                }
+                Text(
+                    stringResource(R.string.qibla_hold_flat),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                Text(
+                    stringResource(if (received) R.string.qibla_unstable_heading else R.string.qibla_numeric_fallback),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

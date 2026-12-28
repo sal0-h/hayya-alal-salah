@@ -252,4 +252,22 @@
     <string name="pause_date_range">%1$s – %2$s</string>
     <string name="previous_day">Previous day</string>
     <string name="next_day">Next day</string>
+    <string name="hold_to_bypass">Press and hold to bypass</string>
+    <string name="keep_holding">Keep holding…</string>
+    <string name="hold_to_stop">Press and hold to stop</string>
+    <string name="focus_ends_at">Ends at %1$s</string>
+    <string name="focus_active_status">Active · %1$s apps</string>
+    <string name="focus_ready_status">Accessibility service connected</string>
+    <string name="alerts_active_count">%1$s active</string>
+    <string name="preview_sound">Preview sound</string>
+    <string name="stop_preview">Stop preview</string>
+    <string name="settings_group_times">Prayer times</string>
+    <string name="settings_group_reminders">Reminders &amp; Focus</string>
+    <string name="settings_group_app">App</string>
+    <string name="current_prayer">Now</string>
+    <string name="wrong_answer">Incorrect, try again</string>
+    <string name="qibla_aligned">Facing Qibla</string>
+    <string name="channel_prayer_reminders">Prayer notifications</string>
+    <string name="channel_adhan_playback">Adhan playback</string>
+    <string name="yesterday">Yesterday</string>
 </resources>
